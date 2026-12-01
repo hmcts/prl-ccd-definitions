@@ -1,7 +1,7 @@
 #!groovy
 import uk.gov.hmcts.contino.GithubAPI
 
-@Library("Infrastructure@2.13.4")
+@Library("Infrastructure@2.14.0")
 
 String product = "prl"
 String component = "ccd-definitions"
@@ -106,7 +106,7 @@ def deployWADmns() {
 
   def waStandaloneBranch = "master"
   // For testing DMNs, change this to the branch on the DMN repo, but ensure it is changed back to master before merging
-  def dmnBranch = "FPVTL-3654_prefix_caseName_consolidated"
+  def dmnBranch = "FPVTL-4016_1"
 
   echo "Checking if we should use WA"
   if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:wa')) {

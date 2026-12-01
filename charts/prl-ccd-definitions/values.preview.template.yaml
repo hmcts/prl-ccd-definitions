@@ -725,7 +725,7 @@ em-stitching:
     environment:
       SPRING_DATASOURCE_HOST: private-law-preview.postgres.database.azure.com
       SPRING_DATASOURCE_NAME: "pr-${CHANGE_ID}-emstitch"
-      SPRING_DATASOURCE_OPTIONS: "?ssl=disable"
+      SPRING_DATASOURCE_OPTIONS: "?sslmode=require"
       SPRING_DATASOURCE_PORT: 5432
       SPRING_DATASOURCE_USERNAME: hmcts
       IDAM_API_BASE_URI: https://idam-api.aat.platform.hmcts.net
@@ -775,7 +775,7 @@ fis-hmc-api:
   enabled: true
   java:
     imagePullPolicy: Always
-    image: hmctsprod.azurecr.io/fis/hmc-api:latest
+    image: hmctsprod.azurecr.io/fis/hmc-api:pr-688
     ingressHost: fis-hmc-api-${SERVICE_FQDN}
     releaseNameOverride: ${SERVICE_NAME}-fis-hmc-api
     devcpuRequests: 100m
