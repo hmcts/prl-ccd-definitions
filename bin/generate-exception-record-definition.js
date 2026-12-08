@@ -37,7 +37,6 @@ async function generate() {
   fs.readdirSync(definitionDirectory).filter(file => {
     return file.endsWith('.json') && file !== 'ChangeHistory.json';
   }).forEach(file => {
-    // Match the deployed AAT sentinel; braces are not valid in XUI show conditions.
     let json = fs.readFileSync(path.join(definitionDirectory, file), 'utf8')
       .replace(/\{NeverShowThisFieldOnUI\}/g, 'DO_NOT_SHOW');
     if (orchestratorUrl) {
