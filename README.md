@@ -20,6 +20,8 @@ JavaScript build scripts in `bin/`, including scripts launched in child Node
 processes. This writes `coverage/lcov.info` for the existing Sonar configuration.
 Jenkins already runs this command before its Sonar scan; generated reports are
 ignored by Git.
+Coverage runs allow 15 seconds per test to accommodate instrumentation on CI
+agents. The normal unit-test command retains its five-second timeout.
 
 #### Troubleshooting
 

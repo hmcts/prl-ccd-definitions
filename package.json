@@ -16,7 +16,7 @@
     "lint": "eslint --fix .",
     "test": "NODE_PATH=. mocha test/unit/definitions/**/*.js --timeout 5000 --reporter mochawesome --reporter-options reportDir=test-results/unit-tests",
     "test:helm": "mocha test/helm/**/*.test.js --timeout 10000 --reporter spec",
-    "test:coverage": "c8 --all --include='bin/**/*.js' --reporter=text-summary --reporter=lcov yarn test",
+    "test:coverage": "c8 --all --include='bin/**/*.js' --reporter=text-summary --reporter=lcov yarn test --timeout 15000",
     "test:a11y": "echo test:a11y",
     "codeceptjs": "node $NODE_DEBUG_OPTION ./node_modules/.bin/codeceptjs --verbose",
     "test:crossbrowser-e2e": "yarn install && MOCHAWESOME_REPORTFILENAME=crossbrowser codeceptjs run-multiple --grep \"@cross-browser\" ${BROWSER_GROUP:-'--all'} -c saucelabs.conf.js --reporter mocha-multi",
