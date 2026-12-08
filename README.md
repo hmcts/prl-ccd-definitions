@@ -15,6 +15,12 @@ bulk-scan definitions submodule. See [Exception records](docs/exception-records.
 Check `package.json` for a list of `yarn` scripts for XLS file generation and project management. Eg. AAT XLS file can
 be generated with `yarn generate-excel-aat`
 
+Run `yarn test:coverage` to execute the unit suite and collect coverage for the
+JavaScript build scripts in `bin/`, including scripts launched in child Node
+processes. This writes `coverage/lcov.info` for the existing Sonar configuration.
+Jenkins already runs this command before its Sonar scan; generated reports are
+ignored by Git.
+
 #### Troubleshooting
 
 ### Managing Preview environment PODs
