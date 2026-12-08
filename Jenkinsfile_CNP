@@ -38,7 +38,9 @@ def secrets = [
                 secret('system-update-user-password', 'SYSTEM_UPDATE_USER_PASSWORD'),
                 secret('prl-cos-idam-client-secret', 'IDAM_CLIENT_SECRET'),
                 secret('preview-am-user-password', 'PREVIEW_AM_USER_PASSWORD'),
-                secret('preview-am-judge-password', 'PREVIEW_AM_JUDGE_PASSWORD')
+                secret('preview-am-judge-password', 'PREVIEW_AM_JUDGE_PASSWORD'),
+                secret('hmc-user-name', 'HMC_USER_NAME'),
+                secret('hmc-user-password', 'HMC_USER_PASSWORD')
         ],
         'ccd-${env}'      : [
                 secret('ccd-api-gateway-oauth2-client-secret', 'CCD_API_GATEWAY_IDAM_CLIENT_SECRET'),
