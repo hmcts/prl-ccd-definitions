@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const accessControl = require('../../../ccd-definition-processor/src/main/lib/access-control-transformer');
 const { SpreadsheetConvert } = require('../../../ccd-definition-processor/src/main/lib/ccd-spreadsheet-utils');
@@ -9,19 +9,19 @@ const { SpreadsheetConvert } = require('../../../ccd-definition-processor/src/ma
 describe('Exception record spreadsheet generation', () => {
   const root = path.resolve(__dirname, '../../..');
   const source = path.join(root, 'bulk-scan-ccd-definitions/definitions/privatelaw/data/sheets');
-  let directory;
+  const outputDirectory = path.join(root, 'build/exception-record');
+  let destination;
 
   beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'prl-exception-record-'));
+    destination = path.join(outputDirectory, `test-${randomUUID()}.xlsx`);
   });
 
   afterEach(() => {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(destination, { force: true });
   });
 
   function generate(environment, orchestratorUrl = '') {
-    const destination = path.join(directory, 'definition.xlsx');
-    execFileSync(process.execPath, ['bin/generate-exception-record-definition.js', environment, destination], {
+    execFileSync(process.execPath, ['bin/generate-exception-record-definition.js', environment, path.basename(destination)], {
       cwd: root,
       env: { ...process.env, CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL: orchestratorUrl },
       stdio: 'pipe'
@@ -141,8 +141,20 @@ describe('Exception record spreadsheet generation', () => {
     assert.throws(() => {
       generate('preview', 'file:///tmp/orchestrator');
     }, /must be an HTTP or HTTPS URL/);
-    assert.equal(fs.existsSync(path.join(directory, 'definition.xlsx')), false);
+    assert.equal(fs.existsSync(destination), false);
   });
+
+  for (const output of ['../outside.xlsx', '../../outside.xlsx', 'nested/definition.xlsx',
+    '..\\outside.xlsx', 'C:\\temp\\outside.xlsx', '/tmp/outside.xlsx', 'definition.txt']) {
+    it(`rejects an unsafe output filename: ${output}`, () => {
+      assert.throws(() => {
+        execFileSync(process.execPath, ['bin/generate-exception-record-definition.js', 'preview', output], {
+          cwd: root, stdio: 'pipe'
+        });
+      }, /Output must be a simple .xlsx filename/);
+      assert.equal(fs.existsSync(destination), false);
+    });
+  }
 
   it('rejects production generation', () => {
     assert.throws(() => {

@@ -10,7 +10,12 @@ if (!['local', 'preview'].includes(environment)) {
 }
 
 const definitionDirectory = path.resolve(__dirname, '../bulk-scan-ccd-definitions/definitions/privatelaw/data/sheets');
-const destination = process.argv[3] || path.resolve(__dirname, '../build/exception-record', `ccd-config-PRL-exception-record-${environment}.xlsx`);
+const outputDirectory = path.resolve(__dirname, '../build/exception-record');
+const outputFileName = process.argv[3] || `ccd-config-PRL-exception-record-${environment}.xlsx`;
+if (!/^[A-Za-z0-9_-]+\.xlsx$/.test(outputFileName)) {
+  throw new Error('Output must be a simple .xlsx filename inside build/exception-record; paths are not allowed.');
+}
+const destination = path.join(outputDirectory, outputFileName);
 const orchestratorUrl = (process.env.CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL || '').replace(/\/$/, '');
 if (orchestratorUrl && !['http:', 'https:'].includes(new URL(orchestratorUrl).protocol)) {
   throw new Error('CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL must be an HTTP or HTTPS URL.');
@@ -50,7 +55,7 @@ async function generate() {
     builder.updateSheetDataJson(sheetName, headers.includes('AccessProfile') ? accessControl.transform(rows) : rows);
   });
 
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.mkdirSync(outputDirectory, { recursive: true });
   await builder.saveAsAsync(destination);
   console.log(`Generated exception record definition: ${destination}`);
   if (!orchestratorUrl) {
