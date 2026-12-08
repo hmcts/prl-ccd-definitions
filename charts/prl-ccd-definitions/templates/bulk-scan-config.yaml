@@ -1,0 +1,9 @@
+{{- if (index .Values "bulk-scan-orchestrator").enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-bulk-scan-config
+data:
+  application.yaml: |
+{{ .Files.Get "files/bulk-scan/application.yaml" | indent 4 }}
+{{- end }}

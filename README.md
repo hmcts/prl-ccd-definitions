@@ -9,6 +9,9 @@ Updated with Release 4.0 and Solicitor upload journey
 Clone project and in the project directory run: 
  - `yarn install && yarn reset-ccd-submodule`
 
+The optional local/preview exception-record setup reuses a pinned upstream
+bulk-scan definitions submodule. See [Exception records](docs/exception-records.md).
+
 Check `package.json` for a list of `yarn` scripts for XLS file generation and project management. Eg. AAT XLS file can
 be generated with `yarn generate-excel-aat`
 
@@ -138,6 +141,13 @@ On the pull request set label `pr-values:wa`
 
 To test DMN changes update the branch name in [Jenkinsfile_CNP](Jenkinsfile_CNP) file (`def dmnBranch = "<branch_name>"`). 
 **Note**: Before merging, revert it to the master branch (`def dmnBranch = "master"`)
+
+### Bulk-scan preview setup
+
+Add the PR label `pr-values:bulk-scan` and rebuild to deploy the optional
+bulk-scan orchestrator and enable **Attach record to existing case**. This can
+be combined with `pr-values:wa`. See [Exception records](docs/exception-records.md#preview-attachment-setup)
+for credentials, roles and testing instructions.
 
 ### AM role assignment
 To add new AAT user to preview update [preview-am-role-assignments.json](config/preview-am-role-assignments.json).
