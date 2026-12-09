@@ -1,10 +1,10 @@
 apiVersion: v2
 description: Private Law - CCD Definitions
 name: prl-ccd-definitions
-version: 0.0.74
+version: 0.0.77
 dependencies:
   - name: ccd
-    version: 9.3.2
+    version: 9.3.3
     repository: 'oci://hmctsprod.azurecr.io/helm'
     tags:
       - ccd-pr
@@ -21,7 +21,7 @@ dependencies:
     repository: 'oci://hmctsprod.azurecr.io/helm'
     condition: idam-pr.enabled
   - name: ccd-case-document-am-api
-    version: 1.7.19
+    version: 1.7.20
     repository: 'oci://hmctsprod.azurecr.io/helm'
     condition: ccd-case-document-am-api.enabled
   - name: aac-manage-case-assignment
@@ -73,7 +73,7 @@ dependencies:
     alias: prl-cron-requestOrder
     condition: prl-cron-requestOrder.enabled
   - name: prl-citizen-frontend
-    version: 0.0.37
+    version: 0.0.38
     repository: 'oci://hmctsprod.azurecr.io/helm'
     condition: prl-citizen-frontend.enabled
   - name: fis-hmc-api
