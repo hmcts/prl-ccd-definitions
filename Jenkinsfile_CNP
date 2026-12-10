@@ -7,6 +7,7 @@ String product = "prl"
 String component = "ccd-definitions"
 
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
+def gradleBuilder = new uk.gov.hmcts.contino.GradleBuilder(this, product)
 
 def secrets = [
         's2s-${env}'      : [
@@ -184,6 +185,11 @@ withPipeline("nodejs", product, component) {
   before('test') {
     // Spreadsheet generator tests need the upstream definitions and processor dependencies.
     yarnBuilder.yarn('setup')
+  }
+
+  after('test') {
+    yarnBuilder.yarn('test:helm')
+    gradleBuilder.test()
   }
 
   afterAlways('test') {
