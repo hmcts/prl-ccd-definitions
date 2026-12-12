@@ -71,4 +71,8 @@ Scenario('upload Private Law Config file @pipeline', ({ I }) => {
   I.loginToAdminConsole();
   I.uploadConfig(`../../definitions/private-law/xlsx/${process.env.CCD_FILE_NAME}`);
   I.wait('40');
+  if (process.env.ENVIRONMENT === 'preview') {
+    I.uploadConfig('../../build/exception-record/ccd-config-PRL-exception-record-preview.xlsx');
+    I.wait('40');
+  }
 }).retry(1);

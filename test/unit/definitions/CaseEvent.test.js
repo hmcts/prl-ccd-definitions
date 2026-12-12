@@ -33,6 +33,27 @@ function assertEventDefinitionIsValid(row) {
 }
 
 describe('CaseEvent', () => {
+  describe('attachScannedDocs', () => {
+    let attachment;
+
+    before(() => {
+      attachment = ccdData.CaseEvent.find(event => {
+        return event.ID === 'attachScannedDocs';
+      });
+    });
+
+    it('accepts documents while awaiting information without changing the case state', () => {
+      expect(attachment['PreConditionState(s)'].split(';')).to.include('AWAITING_INFORMATION');
+      expect(attachment.PostConditionState).to.equal('*');
+      expect(attachment.CallBackURLAboutToSubmitEvent).to.equal('${CCD_DEF_COS_URL}/attach-scan-docs/about-to-submit');
+    });
+
+    it('continues to reject attachment to an offline case', () => {
+      expect(attachment['PreConditionState(s)'].split(';')).not.to.include('PROCEEDS_IN_HERITAGE_SYSTEM');
+      expect(attachment['PreConditionState(s)'].split(';')).not.to.include('*');
+    });
+  });
+
   describe('should ', () => {
     let nonProd = [];
     let uniqResult = [];

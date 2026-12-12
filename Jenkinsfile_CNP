@@ -7,6 +7,7 @@ String product = "prl"
 String component = "ccd-definitions"
 
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
+def gradleBuilder = new uk.gov.hmcts.contino.GradleBuilder(this, product)
 
 def secrets = [
         's2s-${env}'      : [
@@ -84,6 +85,9 @@ def setPreviewEnvVars() {
   def githubApi = new GithubAPI(this)
   env.COS_IMAGE = "latest"
   env.ENABLE_WA = false
+  env.ENABLE_BULK_SCAN = githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:bulk-scan')
+  env.CCD_DEF_BULK_SCAN_ORCHESTRATOR_URL = env.ENABLE_BULK_SCAN == 'true'
+      ? "http://prl-ccd-definitions-pr-${CHANGE_ID}-bulk-scan-orchestrator" : ''
   env.ROLE_ASSIGNMENT_URL="http://am-role-assignment-service-aat.service.core-compute-aat.internal"
 
   if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:wa')) {
@@ -130,13 +134,21 @@ def deployWADmns() {
 }
 
 withPipeline("nodejs", product, component) {
+  onPR {
+    env.ENVIRONMENT = "preview"
+    setPreviewEnvVars()
+    if (env.ENABLE_BULK_SCAN == 'true') {
+      secrets['bulk-scan-aat'] = [
+          secret('idam-client-secret', 'BULK_SCAN_IDAM_CLIENT_SECRET'),
+          secret('idam-users-privatelaw-username', 'BULK_SCAN_IDAM_USERNAME'),
+          secret('idam-users-privatelaw-password', 'BULK_SCAN_IDAM_PASSWORD'),
+          secret('s2s-secret-bulk-scan-orchestrator', 'BULK_SCAN_S2S_SECRET')
+      ]
+    }
+  }
   loadVaultSecrets(secrets)
   enableHighLevelDataSetup()
 
-  onPR{
-    env.ENVIRONMENT="preview"
-    setPreviewEnvVars()
-  }
   onMaster{
     env.ENVIRONMENT="aat"
   }
@@ -168,6 +180,16 @@ withPipeline("nodejs", product, component) {
       yarnBuilder.yarn('generate-excel-all')
     }
 
+  }
+
+  before('test') {
+    // Spreadsheet generator tests need the upstream definitions and processor dependencies.
+    yarnBuilder.yarn('setup')
+  }
+
+  afterSuccess('test') {
+    yarnBuilder.yarn('test:helm')
+    gradleBuilder.test()
   }
 
   afterAlways('test') {

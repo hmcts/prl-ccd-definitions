@@ -9,8 +9,19 @@ Updated with Release 4.0 and Solicitor upload journey
 Clone project and in the project directory run: 
  - `yarn install && yarn reset-ccd-submodule`
 
+The optional local/preview exception-record setup reuses a pinned upstream
+bulk-scan definitions submodule. See [Exception records](https://github.com/hmcts/prl-cos-api/blob/master/docs/exception-records.md).
+
 Check `package.json` for a list of `yarn` scripts for XLS file generation and project management. Eg. AAT XLS file can
 be generated with `yarn generate-excel-aat`
+
+Run `yarn test:coverage` to execute the unit suite and collect coverage for the
+JavaScript build scripts in `bin/`, including scripts launched in child Node
+processes. This writes `coverage/lcov.info` for the existing Sonar configuration.
+Jenkins already runs this command before its Sonar scan; generated reports are
+ignored by Git.
+Coverage runs allow 15 seconds per test to accommodate instrumentation on CI
+agents. The normal unit-test command retains its five-second timeout.
 
 #### Troubleshooting
 
@@ -138,6 +149,13 @@ On the pull request set label `pr-values:wa`
 
 To test DMN changes update the branch name in [Jenkinsfile_CNP](Jenkinsfile_CNP) file (`def dmnBranch = "<branch_name>"`). 
 **Note**: Before merging, revert it to the master branch (`def dmnBranch = "master"`)
+
+### Bulk-scan preview setup
+
+Add the PR label `pr-values:bulk-scan` and rebuild to deploy the optional
+bulk-scan orchestrator and enable **Attach record to existing case**. This can
+be combined with `pr-values:wa`. See [Exception records](https://github.com/hmcts/prl-cos-api/blob/master/docs/exception-records.md#preview-attachment-setup)
+for configuration and access requirements.
 
 ### AM role assignment
 To add new AAT user to preview update [preview-am-role-assignments.json](config/preview-am-role-assignments.json).

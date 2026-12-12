@@ -87,7 +87,15 @@ public class HighLevelDataSetupApp extends DataLoaderToDefinitionStore {
 
     @Override
     protected List<String> getAllDefinitionFilesToLoadAt(String definitionsPath) {
+        return definitionFilesFor(environment);
+    }
+
+    static List<String> definitionFilesFor(CcdEnvironment environment) {
         String environmentName = environment.name().toLowerCase(Locale.UK);
-        return List.of(String.format("definitions/private-law/xlsx/ccd-config-PRL-%s.xlsx", environmentName));
+        String mainDefinition = String.format("definitions/private-law/xlsx/ccd-config-PRL-%s.xlsx", environmentName);
+        if (environment == CcdEnvironment.PREVIEW) {
+            return List.of(mainDefinition, "build/exception-record/ccd-config-PRL-exception-record-preview.xlsx");
+        }
+        return List.of(mainDefinition);
     }
 }

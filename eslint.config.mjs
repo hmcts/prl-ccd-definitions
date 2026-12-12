@@ -9,6 +9,7 @@ export default [
             'coverage/**',
             'definitions/**',
             'ccd-definition-processor/**',
+            'bulk-scan-ccd-definitions/**',
             'saucelabs.conf.js',
             'smoke-output/**',
             'functional-output/**',
