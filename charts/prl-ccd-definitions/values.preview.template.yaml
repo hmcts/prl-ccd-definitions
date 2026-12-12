@@ -626,7 +626,7 @@ prl-cron-acro:
             alias: ACRO_ZIP_PASSWORD
 
 prl-cron-updateHearing:
-  enabled: false
+  enabled: true
   job:
     releaseNameOverride: "{{ .Release.Name }}-updateHearingActs-cron"
     kind: CronJob
