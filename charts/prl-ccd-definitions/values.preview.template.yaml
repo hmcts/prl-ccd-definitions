@@ -626,12 +626,12 @@ prl-cron-acro:
             alias: ACRO_ZIP_PASSWORD
 
 prl-cron-updateHearing:
-  enabled: false
+  enabled: true
   job:
     releaseNameOverride: "{{ .Release.Name }}-updateHearingActs-cron"
     kind: CronJob
     image: hmctsprod.azurecr.io/prl/cos:${COS_IMAGE}
-    schedule: "*/10 * * * *" # revert before merge
+    schedule: "*/5 * * * *" # revert before merge
     imagePullPolicy: Always
     devcpuRequests: 50m
     devcpuLimits: 200m
