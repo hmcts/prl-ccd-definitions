@@ -307,6 +307,42 @@
     "ShowSummaryChangeOption": "Y"
   },
   {
+    "LiveFrom": "31/03/2022",
+    "CaseTypeID": "PRLAPPS",
+    "CaseEventID": "waManageOrders",
+    "CaseFieldID": "didRespondentAttend",
+    "FieldShowCondition": "createSelectOrderOptions=\"nonMolestation\"",
+    "PageFieldDisplayOrder": 17,
+    "DisplayContext": "MANDATORY",
+    "PageID": 5,
+    "PageDisplayOrder": 5,
+    "ShowSummaryChangeOption": "Y"
+  },
+  {
+    "LiveFrom": "31/03/2022",
+    "CaseTypeID": "PRLAPPS",
+    "CaseEventID": "waManageOrders",
+    "CaseFieldID": "wasRespondentRepresented",
+    "FieldShowCondition": "createSelectOrderOptions=\"nonMolestation\" AND didRespondentAttend=\"Yes\"",
+    "PageFieldDisplayOrder": 18,
+    "DisplayContext": "MANDATORY",
+    "PageID": 5,
+    "PageDisplayOrder": 5,
+    "ShowSummaryChangeOption": "Y"
+  },
+  {
+    "LiveFrom": "31/03/2022",
+    "CaseTypeID": "PRLAPPS",
+    "CaseEventID": "waManageOrders",
+    "CaseFieldID": "termsOfOrderExplainedByCourt",
+    "FieldShowCondition": "createSelectOrderOptions=\"nonMolestation\" AND didRespondentAttend=\"Yes\" AND wasRespondentRepresented=\"No\"",
+    "PageFieldDisplayOrder": 19,
+    "DisplayContext": "MANDATORY",
+    "PageID": 5,
+    "PageDisplayOrder": 5,
+    "ShowSummaryChangeOption": "Y"
+  },
+  {
     "LiveFrom": "01/07/2025",
     "CaseTypeID": "PRLAPPS",
     "CaseEventID": "waManageOrders",
