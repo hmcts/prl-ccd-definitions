@@ -1,0 +1,87 @@
+# Enabled only by the pr-values:bulk-scan PR label. Can be combined with pr-values:wa.
+bulk-scan-orchestrator:
+  enabled: true
+  credentials:
+    clientSecret: |-
+      ${BULK_SCAN_IDAM_CLIENT_SECRET}
+    username: |-
+      ${BULK_SCAN_IDAM_USERNAME}
+    password: |-
+      ${BULK_SCAN_IDAM_PASSWORD}
+    s2sSecret: |-
+      ${BULK_SCAN_S2S_SECRET}
+  servicebus:
+    enabled: false
+  java:
+    releaseNameOverride: ${SERVICE_NAME}-bulk-scan-orchestrator
+    image: hmctsprod.azurecr.io/bulk-scan/orchestrator:prod-d663e97-20261028102710
+    replicas: 1
+    autoscaling:
+      enabled: false
+    applicationPort: 8582
+    ingressHost: bulk-scan-orchestrator-${SERVICE_FQDN}
+    disableKeyVaults: true
+    keyVaults: null
+    devmemoryRequests: 512Mi
+    devmemoryLimits: 1024Mi
+    devcpuRequests: 100m
+    devcpuLimits: 1000m
+    startupPath: /health/liveness
+    livenessPath: /health/liveness
+    readinessPath: /health/readiness
+    readinessTimeout: 10
+    environment:
+      SPRING_CONFIG_LOCATION: file:/mnt/bulk-scan/application.yaml
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx512m
+      CORE_CASE_DATA_API_URL: http://${SERVICE_NAME}-ccd-data-store-api
+      CDAM_URL: http://${SERVICE_NAME}-cdam
+      DOCUMENT_MANAGEMENT_URL: http://dm-store-aat.service.core-compute-aat.internal
+      IDAM_API_URL: https://idam-api.aat.platform.hmcts.net
+      IDAM_CLIENT_REDIRECT_URI: https://bulk-scan-orchestrator-aat.service.core-compute-aat.internal/oauth2/callback
+      S2S_URL: http://rpe-service-auth-provider-aat.service.core-compute-aat.internal
+      DB_HOST: private-law-preview.postgres.database.azure.com
+      DB_PORT: '5432'
+      DB_NAME: pr-${CHANGE_ID}-bulk-scan-orchestrator
+      DB_USER: hmcts
+      DB_CONN_OPTIONS: '?sslmode=require'
+      FLYWAY_SKIP_MIGRATIONS: 'false'
+    secrets:
+      IDAM_CLIENT_SECRET:
+        secretRef: ${SERVICE_NAME}-bulk-scan-credentials
+        key: IDAM_CLIENT_SECRET
+      IDAM_USERS_PRIVATELAW_USERNAME:
+        secretRef: ${SERVICE_NAME}-bulk-scan-credentials
+        key: IDAM_USERS_PRIVATELAW_USERNAME
+      IDAM_USERS_PRIVATELAW_PASSWORD:
+        secretRef: ${SERVICE_NAME}-bulk-scan-credentials
+        key: IDAM_USERS_PRIVATELAW_PASSWORD
+      S2S_SECRET:
+        secretRef: ${SERVICE_NAME}-bulk-scan-credentials
+        key: S2S_SECRET
+      DB_PASSWORD:
+        secretRef: postgres
+        key: PASSWORD
+    volumes:
+      - name: bulk-scan-config
+        configMap:
+          name: ${SERVICE_NAME}-bulk-scan-config
+          defaultMode: 420
+    volumeMounts:
+      - name: bulk-scan-config
+        mountPath: /mnt/bulk-scan
+
+# Helm replaces lists, so retain every database from values.preview.template.yaml.
+postgresql:
+  setup:
+    databases:
+      - name: pr-${CHANGE_ID}-data-store
+      - name: pr-${CHANGE_ID}-definition-store
+      - name: pr-${CHANGE_ID}-user-profile
+      - name: pr-${CHANGE_ID}-role-assignment
+      - name: pr-${CHANGE_ID}-wa-case-event-handler
+      - name: pr-${CHANGE_ID}-wa_workflow_api
+      - name: pr-${CHANGE_ID}-camunda
+      - name: pr-${CHANGE_ID}-cft_task_db
+      - name: pr-${CHANGE_ID}-cft_task_db_replica
+      - name: pr-${CHANGE_ID}-emstitch
+      - name: pr-${CHANGE_ID}-bulk-scan-orchestrator
